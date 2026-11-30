@@ -24,7 +24,7 @@ function Login({ onLogin }) {
     try {
       const usuario = await iniciarSesion({ email: email.trim(), password });
       onLogin(usuario);
-      navigate("/"); // la navegación es consecuencia de una acción: useNavigate
+      navigate("/");
     } catch (e) {
       setError(e.message);
       setEnviando(false);

@@ -28,7 +28,6 @@ function Registro({ onLogin }) {
     setError("");
 
     try {
-      // la API devuelve el usuario creado: se deja la sesión iniciada
       const usuario = await registrar({
         email: email.trim(),
         username: username.trim(),

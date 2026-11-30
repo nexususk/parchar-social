@@ -7,7 +7,7 @@ import { verUsuario, actualizarUsuario } from '../services/api';
 import PostList from '../components/PostList';
 
 function Perfil({ posts, usuario, onActualizarUsuario, onLogout, onEditar, onEliminar }) {
-  const { id } = useParams(); // llega como texto, que es justo lo que necesitamos
+  const { id } = useParams();
   const navigate = useNavigate();
 
   const [perfil, setPerfil] = useState(null);
@@ -19,7 +19,6 @@ function Perfil({ posts, usuario, onActualizarUsuario, onLogout, onEditar, onEli
   const [avatarUrl, setAvatarUrl] = useState("");
   const [errorForm, setErrorForm] = useState("");
 
-  // Cada vez que cambia el id de la URL se vuelve a pedir el usuario
   useEffect(() => {
     async function cargar() {
       try {
@@ -36,7 +35,6 @@ function Perfil({ posts, usuario, onActualizarUsuario, onLogout, onEditar, onEli
   }, [id]);
 
   const esMio = usuario && usuario._id === id;
-  // Las publicaciones ya están en App: solo se filtran las de este usuario
   const susPosts = posts.filter((p) => p.author?._id === id);
 
   function empezarEdicion() {
@@ -54,7 +52,7 @@ function Perfil({ posts, usuario, onActualizarUsuario, onLogout, onEditar, onEli
         avatarUrl: avatarUrl.trim(),
       });
       setPerfil(actualizado);
-      onActualizarUsuario(actualizado); // mantiene la sesión al día
+      onActualizarUsuario(actualizado);
       setEditando(false);
     } catch (e) {
       setErrorForm(e.message);

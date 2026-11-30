@@ -14,11 +14,9 @@ function App() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  // formulario (crear o editar)
   const [showPopup, setShowPopup] = useState(false);
   const [postEditando, setPostEditando] = useState(null);
 
-  // el usuario vive en App (no se desmonta al navegar) y se guarda en el navegador
   const [usuario, setUsuario] = useState(() => {
     const guardado = localStorage.getItem("usuario");
     return guardado ? JSON.parse(guardado) : null;
