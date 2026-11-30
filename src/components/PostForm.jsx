@@ -1,26 +1,35 @@
 import { useState, useRef } from "react";
 import "./PostForm.css";
+import "./PostExtras.css";
 import { Send, ImagePlus, Star, MapPin, X } from "lucide-react";
+import { crearPost, editarPost, subirImagen } from "../services/api";
 
-function PostForm({ currentUser, onClose, onPostCreated }) {
-  const [place, setPlace] = useState("");
-  const [zone, setZone] = useState("");
-  const [description, setDescription] = useState("");
-  const [score, setScore] = useState(5);
-  const [tags, setTags] = useState("");
-  const [images, setImages] = useState([]);
+// Sirve para crear (postInicial = null) y para editar (postInicial = la publicación)
+function PostForm({ usuario, postInicial, onClose, onGuardado }) {
+  const editando = postInicial !== null;
+
+  const [place, setPlace] = useState(postInicial?.place || "");
+  const [zone, setZone] = useState(postInicial?.zone || "");
+  const [description, setDescription] = useState(postInicial?.description || "");
+  const [score, setScore] = useState(postInicial?.score || 5);
+  const [tags, setTags] = useState(postInicial ? postInicial.tags.join(", ") : "");
+  const [fotosGuardadas] = useState(postInicial?.images || []); // URLs que ya están en la API
+  const [fotosNuevas, setFotosNuevas] = useState([]);           // { archivo, vista }
   const [error, setError] = useState("");
-  
+  const [enviando, setEnviando] = useState(false);
+
   const fileInputRef = useRef(null);
+  const nombre = usuario.displayName || usuario.username;
 
   function handleImageUpload(e) {
-    const files = Array.from(e.target.files);
-    // Simula la creación de URLs para mostrar una vista previa de las fotos
-    const newImages = files.map(file => URL.createObjectURL(file));
-    setImages([...images, ...newImages].slice(0, 6)); // Límite de 6 fotos según el diseño
+    const elegidas = Array.from(e.target.files).map((archivo) => ({
+      archivo,
+      vista: URL.createObjectURL(archivo), // solo para la vista previa
+    }));
+    setFotosNuevas([...fotosNuevas, ...elegidas].slice(0, 6 - fotosGuardadas.length));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (place.trim() === "" || description.trim() === "") {
@@ -28,30 +37,45 @@ function PostForm({ currentUser, onClose, onPostCreated }) {
       return;
     }
 
-    const newPostData = {
-      id: Date.now(), 
-      user: currentUser.user,
-      username: currentUser.username,
-      userProfilePicture: currentUser.userProfilePicture,
-      place: place.trim(),
-      zone: zone.trim() || "Medellín",
-      description: description.trim(),
-      images: images, 
-      score: Number(score),
-      tags: tags.split(",").map(tag => tag.trim()).filter(tag => tag !== ""),
-      likes: 0, 
-      comments: 0, 
-      date: new Date().toISOString() 
-    };
+    setEnviando(true);
+    setError("");
 
-    onPostCreated(newPostData);
+    try {
+      // 1. subir las fotos nuevas y quedarnos con sus URLs
+      const urlsNuevas = [];
+      for (const foto of fotosNuevas) {
+        urlsNuevas.push(await subirImagen(foto.archivo));
+      }
+
+      // 2. armar el body con los campos que pide la API
+      const datos = {
+        place: place.trim(),
+        zone: zone.trim() || "Medellín",
+        description: description.trim(),
+        score: Number(score),
+        tags: tags.split(",").map((tag) => tag.trim()).filter((tag) => tag !== ""),
+        images: [...fotosGuardadas, ...urlsNuevas],
+      };
+
+      // 3. crear o editar
+      const post = editando
+        ? await editarPost(usuario, postInicial._id, datos)
+        : await crearPost(usuario, datos);
+
+      onGuardado(post);
+    } catch (e) {
+      setError(e.message);
+      setEnviando(false);
+    }
   }
+
+  const vistas = [...fotosGuardadas, ...fotosNuevas.map((f) => f.vista)];
 
   return (
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>¿Cómo estuvo el parche?</h2>
+          <h2>{editando ? "Edita tu historia" : "¿Cómo estuvo el parche?"}</h2>
           <button className="close-btn" type="button" onClick={onClose}>
             <X size={28} />
           </button>
@@ -59,9 +83,9 @@ function PostForm({ currentUser, onClose, onPostCreated }) {
 
         <form onSubmit={handleSubmit} className="post-form">
           <div className="user-info">
-            <div className="avatar-form">{currentUser.user.charAt(0)}</div>
+            <div className="avatar-form">{nombre.charAt(0)}</div>
             <div className="user-details">
-              <span className="username-form">{currentUser.user}</span>
+              <span className="username-form">{nombre}</span>
               <span className="user-location">Publicando para todo Medellín</span>
             </div>
           </div>
@@ -78,47 +102,45 @@ function PostForm({ currentUser, onClose, onPostCreated }) {
 
           <div className="input-group">
             <label>CUENTA LA HISTORIA</label>
-            <textarea 
-              placeholder="¿Qué pasó? ¿Con quién fuiste? ¿Qué pedirías otra vez? Los detalles hacen el plan..." 
-              value={description} 
-              onChange={(e) => setDescription(e.target.value)} 
+            <textarea
+              placeholder="¿Qué pasó? ¿Con quién fuiste? ¿Qué pedirías otra vez? Los detalles hacen el plan..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
               maxLength={800}
             />
             <span className="char-count">{description.length} / 800</span>
           </div>
 
           <div className="media-score-row">
-            
             <div className="photo-upload-zone" onClick={() => fileInputRef.current.click()}>
-              <input 
-                type="file" 
-                multiple 
-                accept="image/*" 
-                ref={fileInputRef} 
-                style={{ display: "none" }} 
+              <input
+                type="file"
+                multiple
+                accept="image/*"
+                ref={fileInputRef}
+                style={{ display: "none" }}
                 onChange={handleImageUpload}
               />
-              {images.length === 0 ? (
+              {vistas.length === 0 ? (
                 <div className="upload-placeholder">
                   <ImagePlus size={32} />
                   <strong>Agrega fotos del plan</strong>
-                  <span>Arrastra o elige hasta 6 fotos</span>
+                  <span>Elige hasta 6 fotos</span>
                 </div>
               ) : (
                 <div className="image-preview-container">
-                  {images.map((img, index) => (
-                    <img key={index} src={img} alt="Preview" className="preview-thumbnail" />
+                  {vistas.map((src, index) => (
+                    <img key={index} src={src} alt="Vista previa" className="preview-thumbnail" />
                   ))}
                 </div>
               )}
             </div>
 
-            
             <div className="score-section">
               <label>TU CALIFICACIÓN</label>
               <div className="stars-container">
                 {[1, 2, 3, 4, 5].map((starValue) => (
-                  <Star 
+                  <Star
                     key={starValue}
                     size={36}
                     className={`star-icon ${starValue <= score ? 'filled' : ''}`}
@@ -136,11 +158,11 @@ function PostForm({ currentUser, onClose, onPostCreated }) {
           </div>
 
           {error && <p className="error-message">{error}</p>}
-          
+
           <div className="form-footer">
             <span className="community-note">✓ Tu reseña ayuda a la comunidad</span>
-            <button type="submit" className="submit-btn">
-              Publicar historia 
+            <button type="submit" className="submit-btn" disabled={enviando}>
+              {enviando ? "Guardando..." : editando ? "Guardar cambios" : "Publicar historia"}
               <Send size={18} />
             </button>
           </div>

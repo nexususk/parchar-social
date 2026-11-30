@@ -5,7 +5,8 @@ function GoogleMapSection() {
   const position = { lat: 6.2442, lng: -75.5715 };
 
   return (
-    <APIProvider apiKey="AIzaSyB4Zcp4EPclbVSwDDh5_SI1UzIXD8DvKpI">
+    // La llave ya no va en el código: se lee del archivo .env
+    <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_KEY}>
       <div className="mapa">
         <Map
           defaultCenter={position}

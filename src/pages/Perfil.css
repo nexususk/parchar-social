@@ -1,0 +1,90 @@
+.perfil {
+  max-width: 720px;
+  margin: 0 auto;
+  font-family: 'Manrope', sans-serif;
+}
+
+.perfil-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(135, 47, 214, 0.08);
+}
+
+.perfil-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #872fd6;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  object-fit: cover;
+  border: 3px solid #00ff1e;
+  flex-shrink: 0;
+}
+
+.perfil-datos {
+  flex: 1;
+  min-width: 160px;
+}
+
+.perfil-datos h2 {
+  margin: 0 0 4px;
+  color: #0e0013;
+}
+
+.perfil-datos p {
+  margin: 0 0 4px;
+  color: #6b6b6b;
+  font-size: 0.9rem;
+}
+
+.perfil-acciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.perfil-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ff9000;
+  color: #0e0013;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.perfil-btn:hover {
+  background: #e68200;
+}
+
+.perfil-btn.secundario {
+  background: #f0e0ff;
+  color: #872fd6;
+}
+
+.perfil-btn.secundario:hover {
+  background: #e4ccfb;
+}
+
+.perfil-form {
+  background: #faeeff;
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 24px;
+}

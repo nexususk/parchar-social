@@ -1,14 +1,20 @@
 import './Navbar.css';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { Home, Search, Plus, User, MapPinned } from 'lucide-react';
 
-const items = [
-  { icon: Home, label: 'Inicio', active: true },
-  { icon: MapPinned, label: 'Mapa' },
-  { icon: Search, label: 'Buscar' },
-  { icon: User, label: 'Perfil' },
-];
+function Navbar({ usuario, onOpenForm }) {
+  const navigate = useNavigate();
+  // sin sesión, "Perfil" y "Nuevo post" llevan al login
+  const rutaPerfil = usuario ? `/perfil/${usuario._id}` : '/login';
 
-function Navbar({ onOpenForm }) {
+  function nuevoPost() {
+    if (usuario) {
+      onOpenForm();
+    } else {
+      navigate('/login');
+    }
+  }
+
   return (
     <nav className="bottom-navbar" aria-label="Navegación principal">
       <div className="brand" aria-label="Marca">
@@ -17,20 +23,28 @@ function Navbar({ onOpenForm }) {
       </div>
 
       <div className="nav-items">
-        {items.map(({ icon: Icon, label, active }) => (
-          <button
-            key={label}
-            className={`nav-item ${active ? 'active' : ''}`}
-            type="button"
-            aria-label={label}
-          >
-            <Icon size={24} />
-            <span>{label}</span>
-          </button>
-        ))}
+        <NavLink to="/" end className="nav-item" aria-label="Inicio">
+          <Home size={24} />
+          <span>Inicio</span>
+        </NavLink>
+
+        {/* Mapa y Buscar todavía no tienen página */}
+        <button className="nav-item" type="button" aria-label="Mapa">
+          <MapPinned size={24} />
+          <span>Mapa</span>
+        </button>
+        <button className="nav-item" type="button" aria-label="Buscar">
+          <Search size={24} />
+          <span>Buscar</span>
+        </button>
+
+        <NavLink to={rutaPerfil} className="nav-item" aria-label="Perfil">
+          <User size={24} />
+          <span>Perfil</span>
+        </NavLink>
       </div>
 
-      <button className="new-post-btn" type="button" onClick={onOpenForm}>
+      <button className="new-post-btn" type="button" onClick={nuevoPost}>
         <Plus size={18} />
         Nuevo post
       </button>

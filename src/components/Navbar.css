@@ -34,6 +34,9 @@
   box-shadow: 0 6px 14px rgba(242, 107, 0, 0.3);
 }
 
+.nav-item
+{ text-decoration: none; }
+
 .brand-name {
   font-size: 1.05rem;
   font-weight: 800;

@@ -1,12 +1,17 @@
 import './PostList.css';
 import Post from './Post';
 
-function PostList({ posts }) {
+function PostList({ posts, usuario, onEditar, onEliminar }) {
   return (
     <ul id="lista-posts">
       {posts?.map((post) => (
-        <li key={post.id}>
-          <Post post={post} />
+        <li key={post._id}>
+          <Post
+            post={post}
+            usuario={usuario}
+            onEditar={onEditar}
+            onEliminar={onEliminar}
+          />
         </li>
       ))}
     </ul>

@@ -1,6 +1,8 @@
 import './Post.css';
+import './PostExtras.css';
 import { useState } from 'react';
-import { Heart, MessageCircle, Bookmark, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Heart, MessageCircle, Bookmark, MapPin, Star } from 'lucide-react';
 import MenuButton from './MenuButton';
 import Carousel from './Carousel';
 
@@ -18,49 +20,76 @@ function tiempoTranscurrido(fecha) {
 }
 
 function iniciales(nombre) {
-  return nombre.replace(".", "").split(" ").map((p) => p[0]).join("").toUpperCase();
+  return nombre.split(" ").filter((p) => p !== "").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 }
 
-function Post({ post }) {
+function Post({ post, usuario, onEditar, onEliminar }) {
   const [meGusta, setMeGusta] = useState(false);
   const [guardado, setGuardado] = useState(false);
+
+  // La API manda el autor dentro de post.author (puede venir null si se borró la cuenta)
+  const autor = post.author || {};
+  const nombre = autor.displayName || autor.username || "Usuario";
+  const esAutor = usuario && autor._id === usuario._id;
+  const tags = post.tags || [];
+  const images = post.images || [];
 
   return (
     <article className="post">
       <header className="post-header">
-        {post.userProfilePicture !== "" ? (
-          <img className="avatar" src={post.userProfilePicture} alt={post.user} />
+        {autor.avatarUrl ? (
+          <img className="avatar" src={autor.avatarUrl} alt={nombre} />
         ) : (
-          <div className="avatar">{iniciales(post.user)}</div>
+          <div className="avatar">{iniciales(nombre)}</div>
         )}
 
         <div className="post-info">
           <p className="post-user">
-            <strong>{post.user}</strong>
-            <span>{post.username} · {tiempoTranscurrido(post.date)}</span>
+            <strong>
+              {autor._id ? (
+                <Link className="post-user-link" to={`/perfil/${autor._id}`}>{nombre}</Link>
+              ) : (
+                nombre
+              )}
+            </strong>
+            <span>@{autor.username} · {tiempoTranscurrido(post.createdAt)}</span>
           </p>
           <p className="post-recomienda">
             recomienda <strong>{post.place}</strong>
           </p>
         </div>
 
-        <MenuButton />
+        {esAutor && (
+          <MenuButton
+            onEditar={() => onEditar(post)}
+            onEliminar={() => onEliminar(post)}
+          />
+        )}
       </header>
 
       <p className="post-description">{post.description}</p>
 
       <div className="post-tags">
-        {post.tags.map((tag) => (
+        {tags.map((tag) => (
           <span key={tag}>#{tag}</span>
         ))}
       </div>
 
-      <Carousel
-        images={post.images}
-        place={post.place}
-        zone={post.zone}
-        score={post.score}
-      />
+      {images.length > 0 ? (
+        <Carousel
+          images={images}
+          place={post.place}
+          zone={post.zone}
+          score={post.score}
+        />
+      ) : (
+        <div className="post-resumen">
+          <MapPin size={18} />
+          {post.place} · {post.zone}
+          <Star size={16} fill="currentColor" />
+          {post.score} / 5
+        </div>
+      )}
 
       <footer className="post-footer">
         <button
